@@ -1,0 +1,29 @@
+# Render Blueprint: web service (Docker) + persistent disk for APKs, images and sounds.
+# Data (users, projects, pages, builds) is stored in Firebase Firestore, so no Render database is needed.
+services:
+  - type: web
+    name: mht-apk-builder-pro
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: standard
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FIREBASE_PROJECT_ID
+        value: admin-panel-e5d4e
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: STORAGE_DIR
+        value: /var/mht-storage
+      - key: MAX_CONCURRENT_BUILDS
+        value: "1"
+      - key: CORS_ORIGINS
+        value: ""
+    disk:
+      name: mht-storage
+      mountPath: /var/mht-storage
+      sizeGB: 10
