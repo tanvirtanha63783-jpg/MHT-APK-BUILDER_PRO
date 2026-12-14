@@ -105,7 +105,7 @@ function runGradle({ buildDir, emit }) {
     const env = { ...process.env, GRADLE_USER_HOME: config.GRADLE_CACHE_DIR };
     const child = spawn(
       config.GRADLE_BIN,
-      ['assembleDebug', '--no-daemon', '--console=plain', '--warning-mode=none', '--stacktrace'],
+      ['assembleDebug', '--no-daemon', '--console=plain', '--warning-mode=none', '--stacktrace', '--build-cache', '--parallel'],
       { cwd: buildDir, env }
     );
 
@@ -113,6 +113,7 @@ function runGradle({ buildDir, emit }) {
       if (finished) return;
       finished = true;
       clearTimeout(timer);
+      clearInterval(ticker);
       if (err) reject(err);
       else resolve(output);
     };
@@ -122,10 +123,28 @@ function runGradle({ buildDir, emit }) {
       finish(new BuildError(`Build stopped: it took longer than ${Math.round(config.BUILD_TIMEOUT_MS / 60000)} minutes.`));
     }, config.BUILD_TIMEOUT_MS);
 
+    // Live percent: moves forward slowly while Gradle is busy, so the bar never looks frozen
+    let liveStage = 'Starting Gradle';
+    let livePercent = 14;
+    let liveCap = 24;
+
     const handleLine = (line) => {
       const step = TASK_PROGRESS.find((t) => t.re.test(line));
-      if (step) emit({ stage: step.stage, percent: step.percent, log: step.log });
+      if (step) {
+        liveStage = step.stage;
+        livePercent = Math.max(livePercent, step.percent);
+        liveCap = Math.min(step.percent + 14, 92);
+        emit({ stage: step.stage, percent: livePercent, log: step.log });
+      }
     };
+
+    const ticker = setInterval(() => {
+      if (finished) return;
+      if (livePercent < liveCap) {
+        livePercent += 1;
+        emit({ stage: liveStage, percent: livePercent });
+      }
+    }, 4000);
 
     const onChunk = (chunk) => {
       const text = chunk.toString();

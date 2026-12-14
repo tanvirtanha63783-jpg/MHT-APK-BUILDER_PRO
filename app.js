@@ -453,13 +453,19 @@ async function startBuild() {
   $('build-stage').textContent = 'Connecting to build server...';
   $('build-stage').style.color = '';
   $('build-progress-bar').style.width = '3%';
+  $('build-percent').textContent = '3%';
+  show('build-error', false);
+  $('build-error-text').textContent = '';
   appendTerminal('> Connecting...\n');
 
   let finished = false;
   try {
     await streamBuild(state.project.id, (evt) => {
       if (evt.stage) $('build-stage').textContent = evt.stage;
-      if (typeof evt.percent === 'number') $('build-progress-bar').style.width = evt.percent + '%';
+      if (typeof evt.percent === 'number') {
+        $('build-progress-bar').style.width = evt.percent + '%';
+        $('build-percent').textContent = evt.percent + '%';
+      }
       if (evt.log) appendTerminal(`> ${evt.log}\n`);
 
       if (evt.status === 'SUCCESS') {
@@ -474,17 +480,23 @@ async function startBuild() {
         finished = true;
         $('build-stage').textContent = 'Build failed';
         $('build-stage').style.color = 'var(--danger)';
+        $('build-error-text').textContent = evt.error || 'Unknown error';
+        show('build-error', true);
         appendTerminal(`\nERROR:\n${evt.error}\n`);
       }
     });
     if (!finished) {
       $('build-stage').textContent = 'Build stopped unexpectedly';
+      $('build-error-text').textContent = 'The connection to the server closed before the build finished. Open the build again, or check the Render logs.';
+      show('build-error', true);
       $('build-stage').style.color = 'var(--danger)';
       appendTerminal('\nThe connection closed before the build finished. Check the build history and try again.\n');
     }
   } catch (err) {
     $('build-stage').textContent = 'Build could not start';
     $('build-stage').style.color = 'var(--danger)';
+    $('build-error-text').textContent = err.message;
+    show('build-error', true);
     appendTerminal(`\nERROR: ${err.message}\n`);
   } finally {
     state.building = false;

@@ -229,14 +229,21 @@
 
   <!-- REAL APK BUILD (live progress) -->
   <div id="build-modal" class="modal hidden">
-    <div class="modal-card glass">
+    <div class="modal-card glass build-card">
       <div class="modal-head">
-        <h3 class="accent">Gradle APK Compiler</h3>
+        <h3 class="gradient-text">Gradle APK Compiler</h3>
         <button class="btn btn-sm" data-action="close-build" aria-label="Close">✕</button>
       </div>
-      <div id="build-stage" class="bold" style="margin-top:6px;">Preparing...</div>
-      <div class="progress-track" style="width:100%; margin-top:10px;">
+      <div class="build-status-row">
+        <div id="build-stage" class="bold">Preparing...</div>
+        <div id="build-percent">0%</div>
+      </div>
+      <div class="progress-track">
         <div id="build-progress-bar" class="progress-fill"></div>
+      </div>
+      <div id="build-error" class="error-panel hidden">
+        <div class="error-title">Build failed. Here is what went wrong:</div>
+        <pre id="build-error-text" class="error-text"></pre>
       </div>
       <pre id="build-terminal" class="terminal"></pre>
 
