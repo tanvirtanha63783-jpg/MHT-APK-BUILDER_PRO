@@ -190,26 +190,7 @@
     </div>
   </div>
 
-  <div id="perm-modal" class="modal hidden">
-    <div class="modal-card glass perm-card">
-      <div class="modal-head">
-        <div>
-          <h3 class="gradient-text">Permissions</h3>
-          <div class="muted small"><span id="perm-selected">0</span> of <span id="perm-total">0</span> selected</div>
-        </div>
-        <button class="btn btn-sm" data-action="perm-cancel" aria-label="Close">✕</button>
-      </div>
-      <input id="perm-search" type="search" placeholder="Search permission (e.g. camera)" />
-      <div class="perm-tools">
-        <button class="btn btn-sm" data-action="perm-clear">CLEAR ALL</button>
-      </div>
-      <div id="perm-list" class="perm-list"></div>
-      <div class="row gap8 mt16">
-        <button class="btn grow" data-action="perm-cancel">CANCEL</button>
-        <button class="btn btn-primary grow" data-action="perm-done">DONE</button>
-      </div>
-    </div>
-  </div>
+  
 
   <!-- IMAGE / SOUND MANAGER + SETTINGS ENTRY -->
   <div id="assets-modal" class="modal hidden">
@@ -286,6 +267,27 @@
         <div class="bold accent">APK COMPILED SUCCESSFULLY</div>
         <div id="apk-meta" class="muted small" style="margin:6px 0 12px;"></div>
         <button id="apk-download-btn" class="btn btn-primary btn-block" data-action="download-apk">DOWNLOAD APK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="perm-modal" class="modal hidden">
+    <div class="modal-card glass perm-card">
+      <div class="modal-head">
+        <div>
+          <h3 class="gradient-text">Permissions</h3>
+          <div class="muted small"><span id="perm-selected">0</span> of <span id="perm-total">0</span> selected</div>
+        </div>
+        <button class="btn btn-sm" data-action="perm-cancel" aria-label="Close">✕</button>
+      </div>
+      <input id="perm-search" type="search" placeholder="Search permission (e.g. camera)" />
+      <div class="perm-tools">
+        <button class="btn btn-sm" data-action="perm-clear">CLEAR ALL</button>
+      </div>
+      <div id="perm-list" class="perm-list"></div>
+      <div class="row gap8 mt16">
+        <button class="btn grow" data-action="perm-cancel">CANCEL</button>
+        <button class="btn btn-primary grow" data-action="perm-done">DONE</button>
       </div>
     </div>
   </div>

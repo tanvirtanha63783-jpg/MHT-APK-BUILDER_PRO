@@ -575,7 +575,11 @@ function appendTerminal(text) {
 }
 
 async function startBuild() {
-  if (state.building) return;
+  if (state.building) {
+    // A build is already running (the dialog was closed). Show it again instead of ignoring the tap.
+    show('build-modal', true);
+    return;
+  }
   state.building = true;
   show('build-modal', true);
   show('apk-download-card', false);
