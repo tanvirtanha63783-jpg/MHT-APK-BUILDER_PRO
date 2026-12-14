@@ -426,3 +426,12 @@ input:focus, select:focus, textarea:focus {
 @media (prefers-reduced-motion: reduce) {
   .gradient-text, .create-hero, .btn-primary, .fab-inline { animation: none !important; }
 }
+
+/* ---------- Code editor dialog ---------- */
+.editor-card {
+  width: min(100%, 760px); max-height: 92vh; display: flex; flex-direction: column; gap: 6px;
+}
+.editor-card > .row { flex-wrap: wrap; }
+.editor-card .editor-container { min-height: 52vh; max-height: 62vh; }
+.editor-card #editor-title { font-size: 15px; letter-spacing: 0.3px; }
+.editor-card .code-area { min-height: 52vh; }

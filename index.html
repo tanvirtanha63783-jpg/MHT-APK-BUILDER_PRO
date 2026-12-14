@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#050505" />
   <title>MHT APK BUILDER PRO</title>
-  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="theme.css?v=6" />
 </head>
 <body>
 
@@ -149,6 +149,7 @@
 
   <!-- XML / JAVA CODE EDITOR -->
   <div id="editor-modal" class="modal hidden">
+    <div class="modal-card glass editor-card">
     <div class="row" style="justify-content:space-between; gap:8px; flex-wrap:wrap;">
       <strong id="editor-title" class="accent">XML EDITOR</strong>
       <div class="row gap8">
@@ -161,6 +162,8 @@
     <div class="editor-container">
       <div id="editor-lines" class="line-numbers">1</div>
       <textarea id="editor-textarea" class="code-area" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off"></textarea>
+    </div>
+  
     </div>
   </div>
 
@@ -293,9 +296,9 @@
     </div>
   </div>
 
-  <script src="api.js"></script>
-  <script src="xmlParser.js"></script>
-  <script src="editor.js"></script>
-  <script src="app.js"></script>
+  <script src="api.js?v=6"></script>
+  <script src="xmlParser.js?v=6"></script>
+  <script src="editor.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
