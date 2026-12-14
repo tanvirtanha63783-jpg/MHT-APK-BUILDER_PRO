@@ -91,7 +91,9 @@ function extractErrors(output) {
   const picked = [...new Set(output.split('\n').filter((l) => interesting.test(l)).map((l) => l.trim()))].slice(0, 15);
 
   const hints = HINTS.filter(([re]) => re.test(output)).map(([, text]) => text);
-  const body = picked.length ? picked.join('\n') : lastLines(output, 25);
+  const body = picked.length
+    ? picked.join('\n')
+    : (output.trim() ? lastLines(output, 25) : 'Gradle stopped without printing an error. The server may have run out of memory. Please try again.');
   return (hints.length ? hints.join('\n') + '\n\n' : '') + body;
 }
 
@@ -105,7 +107,7 @@ function runGradle({ buildDir, emit }) {
     const env = { ...process.env, GRADLE_USER_HOME: config.GRADLE_CACHE_DIR };
     const child = spawn(
       config.GRADLE_BIN,
-      ['assembleDebug', '--no-daemon', '--console=plain', '--warning-mode=none', '--stacktrace', '--build-cache', '--parallel'],
+      ['assembleDebug', '--no-daemon', '--console=plain', '--warning-mode=none', '--stacktrace', '--build-cache'],
       { cwd: buildDir, env }
     );
 
@@ -171,6 +173,7 @@ function runGradle({ buildDir, emit }) {
 
     child.on('close', (code) => {
       if (code === 0) finish(null);
+      else if (code === null) finish(new BuildError('The build was stopped by the server, usually because it ran out of memory. Please try again.'));
       else finish(new BuildError(extractErrors(output)));
     });
   });

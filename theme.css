@@ -333,3 +333,70 @@ input:focus, select:focus, textarea:focus {
   .dock-btn { font-size: 10px; }
   .topbar strong { font-size: 13px; }
 }
+
+/* ---------- Pages: App / Floating switch ---------- */
+.seg {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px;
+  border-radius: 14px; background: rgba(4, 9, 20, 0.75); border: 1px solid var(--border); margin: 6px 0 16px;
+}
+.seg-btn {
+  position: relative; z-index: 1; padding: 10px; background: none; border: none; cursor: pointer;
+  color: var(--text-secondary); font-weight: 700; border-radius: 10px; transition: color 0.3s ease;
+}
+.seg-btn.active { color: #fff; }
+.seg-thumb {
+  position: absolute; top: 4px; left: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 10px;
+  background: var(--grad-blue); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.page-card {
+  padding: 14px; border-radius: 16px; background: var(--grad-card); border: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  animation: fadeUp 0.35s ease both; transition: transform 0.2s, border-color 0.2s;
+}
+.page-card:hover { transform: translateX(4px); border-color: var(--accent); }
+.page-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-secondary); flex-shrink: 0; }
+.page-dot.on { background: var(--accent-2); box-shadow: 0 0 12px var(--accent-2); }
+.empty-card {
+  text-align: center; padding: 26px 18px; border-radius: 16px; border: 1px dashed var(--border);
+  background: rgba(4, 9, 20, 0.5); animation: fadeUp 0.4s ease both;
+}
+.add-bar { display: flex; justify-content: center; margin-top: 18px; }
+.fab-inline {
+  width: 58px; height: 58px; border-radius: 50%; border: none; cursor: pointer;
+  background: var(--grad-blue); color: #fff; font-size: 30px; font-weight: 700; line-height: 1;
+  box-shadow: 0 10px 28px rgba(37, 99, 235, 0.5); transition: transform 0.3s ease, opacity 0.2s;
+}
+.fab-inline:hover { transform: scale(1.08) rotate(90deg); }
+.fab-inline:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+/* ---------- Permissions ---------- */
+.perm-count {
+  display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 11px;
+  background: rgba(34, 211, 238, 0.18); color: var(--accent-2); font-weight: 600;
+}
+.perm-card { max-width: 560px; }
+.perm-tools { display: flex; justify-content: flex-end; margin-top: 10px; }
+.perm-list {
+  display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; margin-top: 12px; padding-right: 4px;
+}
+.perm-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border-radius: 14px;
+  border: 1px solid var(--border); background: rgba(4, 9, 20, 0.6); color: var(--text-primary);
+  text-align: left; cursor: pointer; animation: fadeUp 0.3s ease both;
+  transition: transform 0.15s, border-color 0.2s, background 0.25s;
+}
+.perm-row:hover { transform: translateX(3px); border-color: var(--accent); }
+.perm-row.on {
+  background: linear-gradient(120deg, rgba(37, 99, 235, 0.38), rgba(34, 211, 238, 0.15));
+  border-color: var(--accent-2);
+}
+.perm-check {
+  width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--accent-soft); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 14px; transition: background 0.2s;
+}
+.perm-row.on .perm-check { background: var(--grad-blue); border-color: transparent; color: #fff; animation: popIn 0.3s ease; }
+.perm-text { display: flex; flex-direction: column; min-width: 0; }
+.perm-text strong { font-size: 14px; }
+.perm-text small { color: var(--text-secondary); font-size: 11px; margin-top: 2px; word-break: break-all; }
+#perm-search { margin-top: 6px; }

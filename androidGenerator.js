@@ -48,10 +48,9 @@ include ':app'
 }
 `);
 
-  await writeText(path.join(buildDir, 'gradle.properties'), `org.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8
+  await writeText(path.join(buildDir, 'gradle.properties'), `org.gradle.jvmargs=-Xmx1024m -XX:MaxMetaspaceSize=384m -Dfile.encoding=UTF-8
 android.useAndroidX=true
 org.gradle.caching=true
-org.gradle.parallel=true
 android.nonTransitiveRClass=true
 `);
 
@@ -152,10 +151,17 @@ dependencies {
 </resources>
 `);
 
+  // ----- Permissions chosen by the user -----
+  const permissionLines = (project.permissions || [])
+    .filter((p) => p !== 'android.permission.INTERNET')
+    .map((p) => `    <uses-permission android:name="${p}" />`)
+    .join('\n');
+
   // ----- AndroidManifest.xml -----
   await writeText(path.join(main, 'AndroidManifest.xml'), `<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+${permissionLines}
     <application
         android:allowBackup="true"${iconAttr}
         android:label="@string/app_name"

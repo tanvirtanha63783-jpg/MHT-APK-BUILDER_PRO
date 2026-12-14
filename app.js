@@ -4,6 +4,12 @@ const show = (id, on = true) => $(id).classList.toggle('hidden', !on);
 
 const state = {
   user: null,
+  catalog: null,
+  permTarget: null,
+  permDraft: [],
+  wizardPerms: [],
+  settingsPerms: [],
+  pagesView: 'app',
   projects: [],
   project: null,
   page: null,
@@ -172,6 +178,8 @@ function openWizard() {
   $('wiz-icon-file').value = '';
   $('wiz-icon-preview').classList.add('hidden');
   $('wiz-icon-placeholder').classList.remove('hidden');
+  state.wizardPerms = [];
+  updatePermCount('wiz-perm-count', 0);
   renderWizard();
   show('wizard-modal', true);
 }
@@ -215,6 +223,7 @@ async function submitCreateProject() {
   const fd = new FormData();
   fd.append('name', $('wiz-name').value.trim());
   fd.append('packageName', $('wiz-pkg').value.trim());
+  fd.append('permissions', JSON.stringify(state.wizardPerms));
   if (wizard.icon) fd.append('icon', wizard.icon);
   try {
     const { project } = await apiRequest('/api/projects', { method: 'POST', body: fd });
@@ -297,18 +306,52 @@ function openPagesModal() {
 }
 
 function renderPagesModal() {
-  $('pages-list').innerHTML = state.project.pages.map((p) => {
-    const id = escapeHtml(p.id);
-    const current = p.id === state.page.id;
-    return `
-      <div class="glass list-row">
-        <strong class="${current ? 'accent' : ''} ellipsis">${escapeHtml(p.fileName)}</strong>
-        <div class="row gap8">
-          <button class="btn btn-sm" data-action="open-page" data-id="${id}">Open</button>
-          ${p.isEntry ? '' : `<button class="btn btn-sm btn-danger" data-action="delete-page" data-id="${id}">Del</button>`}
-        </div>
-      </div>`;
-  }).join('');
+  const isApp = state.pagesView === 'app';
+  $('seg-app').classList.toggle('active', isApp);
+  $('seg-floating').classList.toggle('active', !isApp);
+  $('seg-thumb').style.transform = isApp ? 'translateX(0)' : 'translateX(100%)';
+  show('pages-list', isApp);
+  show('floating-empty', !isApp);
+  if (!isApp) show('add-page-form', false);
+
+  const fab = $('add-page-fab');
+  fab.disabled = !isApp;
+  fab.title = isApp ? 'Add an App page' : 'Floating pages are coming soon';
+
+  if (!isApp) return;
+  const pages = state.project.pages.filter((p) => (p.kind || 'app') === 'app');
+  $('pages-list').innerHTML = pages.length
+    ? pages.map((p, i) => {
+        const id = escapeHtml(p.id);
+        const current = p.id === state.page.id;
+        return `
+          <div class="page-card" style="animation-delay:${i * 60}ms">
+            <div class="row gap8 minw0 grow">
+              <span class="page-dot ${current ? 'on' : ''}"></span>
+              <div class="minw0 grow">
+                <strong class="${current ? 'accent' : ''} ellipsis">${escapeHtml(p.fileName)}</strong>
+                <div class="tiny muted">${p.isEntry ? 'Start page' : 'App page'}</div>
+              </div>
+            </div>
+            <div class="row gap8">
+              <button class="btn btn-sm" data-action="open-page" data-id="${id}">Open</button>
+              ${p.isEntry ? '' : `<button class="btn btn-sm btn-danger" data-action="delete-page" data-id="${id}">Del</button>`}
+            </div>
+          </div>`;
+      }).join('')
+    : '<div class="empty-card"><div class="muted">No pages yet. Tap + to add one.</div></div>';
+}
+
+function setPagesView(view) {
+  state.pagesView = view;
+  renderPagesModal();
+}
+
+function togglePageForm() {
+  if (state.pagesView !== 'app') return;
+  const form = $('add-page-form');
+  form.classList.toggle('hidden');
+  if (!form.classList.contains('hidden')) $('new-page-name').focus();
 }
 
 async function addPage() {
@@ -413,6 +456,8 @@ function openSettings() {
   $('set-vcode').value = p.versionCode;
   $('set-minsdk').value = p.minSdk;
   $('set-targetsdk').value = p.targetSdk;
+  state.settingsPerms = [...(p.permissions || [])];
+  updatePermCount('set-perm-count', state.settingsPerms.length);
   $('settings-msg').textContent = '';
   show('settings-modal', true);
 }
@@ -425,6 +470,7 @@ async function saveSettings() {
     versionCode: Number($('set-vcode').value),
     minSdk: Number($('set-minsdk').value),
     targetSdk: Number($('set-targetsdk').value),
+    permissions: state.settingsPerms,
   };
   try {
     const { project } = await apiRequest(`/api/projects/${state.project.id}`, { method: 'PATCH', body });
@@ -435,6 +481,90 @@ async function saveSettings() {
   } catch (err) {
     $('settings-msg').textContent = err.message;
   }
+}
+
+// ---------- Permissions picker (✔ shows what is selected) ----------
+async function loadPermissionCatalog() {
+  if (!state.catalog) {
+    const { permissions } = await apiRequest('/api/projects/catalog/permissions');
+    state.catalog = permissions;
+  }
+  return state.catalog;
+}
+
+function permLabel(name) {
+  return name
+    .replace('android.permission.', '')
+    .split('_')
+    .map((w) => w.charAt(0) + w.slice(1).toLowerCase())
+    .join(' ');
+}
+
+function updatePermCount(id, n) {
+  $(id).textContent = n ? `${n} selected` : 'none selected';
+}
+
+async function openPermissionPicker(target) {
+  state.permTarget = target;
+  state.permDraft = [...(target === 'wizard' ? state.wizardPerms : state.settingsPerms)];
+  $('perm-search').value = '';
+  show('perm-modal', true);
+  try {
+    await loadPermissionCatalog();
+  } catch (err) {
+    show('perm-modal', false);
+    alert(err.message);
+    return;
+  }
+  renderPermList();
+}
+
+function renderPermList() {
+  const q = $('perm-search').value.trim().toLowerCase();
+  const all = state.catalog || [];
+  const shown = all.filter((n) => !q || n.toLowerCase().includes(q) || permLabel(n).toLowerCase().includes(q));
+  $('perm-list').innerHTML = shown.length
+    ? shown.map((n, i) => {
+        const on = state.permDraft.includes(n);
+        return `
+          <button class="perm-row ${on ? 'on' : ''}" style="animation-delay:${Math.min(i, 20) * 18}ms" data-action="perm-toggle" data-name="${escapeHtml(n)}">
+            <span class="perm-check">${on ? '✔' : ''}</span>
+            <span class="perm-text">
+              <strong>${escapeHtml(permLabel(n))}</strong>
+              <small>${escapeHtml(n.replace('android.permission.', ''))}</small>
+            </span>
+          </button>`;
+      }).join('')
+    : '<div class="muted center mt16">No permission matches your search.</div>';
+  $('perm-selected').textContent = state.permDraft.length;
+  $('perm-total').textContent = all.length;
+}
+
+function togglePermission(name) {
+  const i = state.permDraft.indexOf(name);
+  if (i === -1) state.permDraft.push(name);
+  else state.permDraft.splice(i, 1);
+  renderPermList();
+}
+
+function donePermissions() {
+  if (state.permTarget === 'wizard') {
+    state.wizardPerms = [...state.permDraft];
+    updatePermCount('wiz-perm-count', state.wizardPerms.length);
+  } else {
+    state.settingsPerms = [...state.permDraft];
+    updatePermCount('set-perm-count', state.settingsPerms.length);
+  }
+  show('perm-modal', false);
+}
+
+function cancelPermissions() {
+  show('perm-modal', false);
+}
+
+function clearPermissions() {
+  state.permDraft = [];
+  renderPermList();
 }
 
 // ---------- 6. Real APK build with live progress ----------
@@ -509,6 +639,14 @@ async function downloadApk(buildId, filename) {
 
 // ---------- Actions (no inline onclick: keeps the strict security policy working) ----------
 const ACTIONS = {
+  'set-pages-view': (el) => setPagesView(el.dataset.view),
+  'toggle-page-form': togglePageForm,
+  'open-perm-wizard': () => openPermissionPicker('wizard'),
+  'open-perm-settings': () => openPermissionPicker('settings'),
+  'perm-toggle': (el) => togglePermission(el.dataset.name),
+  'perm-done': donePermissions,
+  'perm-cancel': cancelPermissions,
+  'perm-clear': clearPermissions,
   'auth-mode': (el) => setAuthMode(el.dataset.mode),
   'forgot-password': forgotPassword,
   'reset-password': resetPasswordFlow,
@@ -561,6 +699,7 @@ function init() {
   $('auth-form').addEventListener('submit', handleAuthSubmit);
   $('search-projects').addEventListener('input', renderProjects);
   $('wiz-icon-file').addEventListener('change', previewWizardIcon);
+  $('perm-search').addEventListener('input', renderPermList);
   $('smartphone-screen').addEventListener('click', onPreviewTap);
   $('new-page-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') addPage().catch((err) => alert(err.message)); });
 

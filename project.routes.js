@@ -12,6 +12,7 @@ const { requireOwnedProject } = require('./ownership');
 const { publicProject, publicProjectDetail } = require('./serializers');
 const { defaultMainXml, defaultMainActivity } = require('./templates');
 const { validatePackageName, validateVersionName } = require('./xmlValidator');
+const { ANDROID_PERMISSIONS, PERMISSION_SET } = require('./permissions');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -54,6 +55,20 @@ function parseSettings(input, current = {}) {
     }
   }
 
+  if (input.permissions !== undefined) {
+    let list = input.permissions;
+    if (typeof list === 'string') {
+      try {
+        list = JSON.parse(list || '[]');
+      } catch {
+        throw new AppError(400, 'The permission list could not be read. Please try again.');
+      }
+    }
+    if (!Array.isArray(list)) throw new AppError(400, 'Permissions must be a list.');
+    out.permissions = [...new Set(list.map(String))].filter((p) => PERMISSION_SET.has(p));
+    if (out.permissions.length > 120) throw new AppError(400, 'You can choose up to 120 permissions.');
+  }
+
   const minSdk = out.minSdk ?? current.minSdk ?? 24;
   const targetSdk = out.targetSdk ?? current.targetSdk ?? 34;
   if (targetSdk < minSdk) throw new AppError(400, 'Target SDK cannot be lower than Min SDK.');
@@ -84,7 +99,7 @@ router.post('/', uploadIcon, async (req, res) => {
     }
 
     const body = req.body || {};
-    const settings = parseSettings({ name: body.name, packageName: body.packageName });
+    const settings = parseSettings({ name: body.name, packageName: body.packageName, permissions: body.permissions || '[]' });
     if (!settings.name || !settings.packageName) {
       throw new AppError(400, 'Project name and package name are required.');
     }
@@ -108,6 +123,7 @@ router.post('/', uploadIcon, async (req, res) => {
       minSdk: 24,
       targetSdk: 34,
       iconPath,
+      permissions: settings.permissions || [],
       createdAt: now,
       updatedAt: now,
     });
@@ -131,6 +147,11 @@ router.post('/', uploadIcon, async (req, res) => {
     await removeFile(file && file.path);
     throw err;
   }
+});
+
+// GET /api/projects/catalog/permissions  (every permission the user can pick)
+router.get('/catalog/permissions', (req, res) => {
+  res.json({ permissions: ANDROID_PERMISSIONS });
 });
 
 // GET /api/projects/:id

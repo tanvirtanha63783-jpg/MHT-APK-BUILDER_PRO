@@ -18,6 +18,7 @@ function publicProject(p) {
     createdAt: toIso(p.createdAt),
     updatedAt: toIso(p.updatedAt),
     hasIcon: Boolean(p.iconPath),
+    permissions: p.permissions || [],
   };
 }
 
@@ -27,6 +28,7 @@ function publicPage(p) {
     fileName: p.fileName,
     content: p.content,
     isEntry: Boolean(p.isEntry),
+    kind: p.kind || 'app',
     updatedAt: toIso(p.updatedAt),
   };
 }

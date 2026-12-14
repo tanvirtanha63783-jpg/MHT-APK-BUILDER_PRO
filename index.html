@@ -108,6 +108,7 @@
           <span id="wiz-icon-placeholder" class="muted small">No icon</span>
         </div>
         <input id="wiz-icon-file" type="file" accept="image/png,image/jpeg,image/webp" />
+        <button class="btn btn-block mt16" data-action="open-perm-wizard">PERMISSIONS <span id="wiz-perm-count" class="perm-count">none selected</span></button>
         <div class="row gap8 mt16">
           <button class="btn grow" data-action="wiz-next" data-step="2">BACK</button>
           <button class="btn btn-primary grow" data-action="wiz-submit">CREATE</button>
@@ -164,16 +165,49 @@
 
   <!-- ALL PAGES -->
   <div id="pages-modal" class="modal hidden">
-    <div class="modal-card glass" style="max-width:520px;">
+    <div class="modal-card glass">
       <div class="modal-head">
-        <h3 class="accent">All XML Pages</h3>
+        <h3 class="gradient-text">All Pages</h3>
         <button class="btn btn-sm" data-action="close-pages" aria-label="Close">✕</button>
       </div>
-      <div class="inline-form">
+      <div class="seg">
+        <button id="seg-app" class="seg-btn active" data-action="set-pages-view" data-view="app">App Page</button>
+        <button id="seg-floating" class="seg-btn" data-action="set-pages-view" data-view="floating">Floating</button>
+        <span id="seg-thumb" class="seg-thumb"></span>
+      </div>
+      <div id="pages-list" class="list-stack"></div>
+      <div id="floating-empty" class="empty-card hidden">
+        <div class="bold">Floating pages are coming soon</div>
+        <div class="muted small mt10">For now you can build App pages only.</div>
+      </div>
+      <div id="add-page-form" class="inline-form hidden">
         <input id="new-page-name" type="text" maxlength="41" placeholder="New page name (e.g. home)" />
         <button class="btn btn-primary" data-action="add-page">ADD</button>
       </div>
-      <div id="pages-list" class="list-stack"></div>
+      <div class="add-bar">
+        <button id="add-page-fab" class="fab-inline" data-action="toggle-page-form" aria-label="Add page">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="perm-modal" class="modal hidden">
+    <div class="modal-card glass perm-card">
+      <div class="modal-head">
+        <div>
+          <h3 class="gradient-text">Permissions</h3>
+          <div class="muted small"><span id="perm-selected">0</span> of <span id="perm-total">0</span> selected</div>
+        </div>
+        <button class="btn btn-sm" data-action="perm-cancel" aria-label="Close">✕</button>
+      </div>
+      <input id="perm-search" type="search" placeholder="Search permission (e.g. camera)" />
+      <div class="perm-tools">
+        <button class="btn btn-sm" data-action="perm-clear">CLEAR ALL</button>
+      </div>
+      <div id="perm-list" class="perm-list"></div>
+      <div class="row gap8 mt16">
+        <button class="btn grow" data-action="perm-cancel">CANCEL</button>
+        <button class="btn btn-primary grow" data-action="perm-done">DONE</button>
+      </div>
     </div>
   </div>
 
@@ -222,6 +256,7 @@
         <div class="grow"><label class="field-label">Min SDK (21-34)</label><input id="set-minsdk" type="number" min="21" max="34" /></div>
         <div class="grow"><label class="field-label">Target SDK (21-34)</label><input id="set-targetsdk" type="number" min="21" max="34" /></div>
       </div>
+      <button class="btn btn-block mt16" data-action="open-perm-settings">PERMISSIONS <span id="set-perm-count" class="perm-count">none selected</span></button>
       <button class="btn btn-primary btn-block mt16" data-action="save-settings">SAVE SETTINGS</button>
       <p id="settings-msg" class="text-danger small mt10"></p>
     </div>
