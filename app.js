@@ -506,7 +506,10 @@ function updatePermCount(id, n) {
 
 async function openPermissionPicker(target) {
   state.permTarget = target;
-  state.permDraft = [...(target === 'wizard' ? state.wizardPerms : state.settingsPerms)];
+  const current = target === 'wizard' ? state.wizardPerms
+    : target === 'project' ? (state.project.permissions || [])
+    : state.settingsPerms;
+  state.permDraft = [...current];
   $('perm-search').value = '';
   show('perm-modal', true);
   try {
@@ -547,7 +550,17 @@ function togglePermission(name) {
   renderPermList();
 }
 
-function donePermissions() {
+async function donePermissions() {
+  if (state.permTarget === 'project') {
+    // Inside a project: save straight away
+    const { project } = await apiRequest(`/api/projects/${state.project.id}`, {
+      method: 'PATCH',
+      body: { permissions: state.permDraft },
+    });
+    state.project.permissions = project.permissions;
+    show('perm-modal', false);
+    return;
+  }
   if (state.permTarget === 'wizard') {
     state.wizardPerms = [...state.permDraft];
     updatePermCount('wiz-perm-count', state.wizardPerms.length);
@@ -643,6 +656,13 @@ async function downloadApk(buildId, filename) {
 
 // ---------- Actions (no inline onclick: keeps the strict security policy working) ----------
 const ACTIONS = {
+  'logout': () => logout(),
+  'about': () => {
+    show('drawer-backdrop', false);
+    alert('MHT APK BUILDER PRO\nBuild real Android APKs from your phone.');
+  },
+  'rotate': toggleOrientation,
+  'open-perm-project': () => openPermissionPicker('project'),
   'set-pages-view': (el) => setPagesView(el.dataset.view),
   'toggle-page-form': togglePageForm,
   'open-perm-wizard': () => openPermissionPicker('wizard'),

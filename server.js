@@ -56,7 +56,7 @@ const FRONTEND_FILES = {
 };
 for (const [urlPath, fileName] of Object.entries(FRONTEND_FILES)) {
   app.get(urlPath, (req, res) => {
-    res.sendFile(path.join(config.FRONTEND_DIR, fileName), { maxAge: '1h' }, (err) => {
+    res.sendFile(path.join(config.FRONTEND_DIR, fileName), { maxAge: 0, cacheControl: true, etag: true }, (err) => {
       if (err && !res.headersSent) res.status(404).end();
     });
   });

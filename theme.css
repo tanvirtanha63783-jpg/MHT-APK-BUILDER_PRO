@@ -239,7 +239,7 @@ input:focus, select:focus, textarea:focus {
 .pv-check { width: auto; margin-right: 8px; }
 .studio-dock {
   padding: 10px; background: rgba(10, 20, 48, 0.9); border-top: 1px solid var(--border);
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex-shrink: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; flex-shrink: 0;
 }
 .dock-btn {
   padding: 10px 6px; font-size: 11px; border-radius: 12px; background: var(--bg-card); color: #fff;
